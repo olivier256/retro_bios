@@ -428,14 +428,14 @@ RestartPrg:
 
 | ----	Communication Reg. Clear
 	moveq	#0,%d0
-	move.l	%d0,0x20(%a1) | clear "M_OK"
-	move.l	%d0,0x24(%a1) | clear "S_OK"
+	move.l	%d0,0x20(%a1)
+	move.l	%d0,0x24(%a1)
 
-	move.b	#3,0x5101(%a5) | Set RES (Cancel reset), keeps ADEN set
-	move.l	0x880000,%a7 | ???
-.LwaitForRENCleared:
-	bclr.b	#7,(%a1) | MD access
-	bne.b	.LwaitForRENCleared
+	move.b	#3,0x5101(%a5)	| Cancel SH2 Reset, keeps ADEN set
+	move.l	0x880000,%a7	| Set Stack Pointer
+.waitForFMCleared:
+	bclr.b	#7,(%a1)	| Clear FM, VDP access to MD
+	bne.b	.waitForFMCleared
 	moveq	#0,%d0
 	move.w	%d0,2(%a1) | Interrupt Reg.
 	move.w	%d0,4(%a1) | Bank Reg.
